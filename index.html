@@ -1,28 +1,106 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>O&P BBWS BRANTAS</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2e7d32">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>body{margin:0;font-family:system-ui;background:#eef7e6;color:#17351c}header{position:sticky;top:0;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);padding:14px 18px;display:flex;justify-content:space-between;z-index:1000}.wrap{max-width:1600px;margin:auto;padding:18px}.grid{display:grid;grid-template-columns:320px 1fr 320px;gap:16px}.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 30px #0001}.big{font-size:52px;font-weight:800}#map{height:560px;border-radius:24px;z-index:1}.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px);border:1px solid #ffffffaa;border-radius:999px;padding:8px;display:none;gap:4px;z-index:1000}.pill button{border:0;border-radius:999px;padding:10px 14px;background:transparent}.pill button.on{background:#2e7d32;color:#fff}button{cursor:pointer}@media(max-width:900px){.grid{grid-template-columns:1fr}.pill{display:flex}.wrap{padding-bottom:100px}#map{height:65vh}}</style></head>
-<body><header><b>🌿 O&P BBWS BRANTAS</b><span id="jam"></span></header><div class="wrap">
-<h1 id="judul">OP III — D.I. Baru</h1><p>Bendung Karangdoro • KorSDA • Staf Pengamat</p>
-<div class="grid"><div class="card">Baku Sawah<div class="big">16.029</div>Ha<hr>Debit Bendung<div class="big">18.000</div>L/detik</div>
-<div><div id="map"></div><p><button onclick="mode='pintu'">📍 Titik Pintu</button> <button onclick="mode='saluran'">〰️ Path Saluran</button> <button onclick="mode='sawah'">🟩 Polygon Sawah</button> <button onclick="selesai()">Selesai Gambar</button></p></div>
-<div class="card"><h3>Pembagian Debit</h3><p>Bagi → Bagi Sadap → Sadap → Tersier → Sawah</p><h3>Petugas</h3><p>POB • PPA • Pekarya</p><div id="info">Klik peta untuk titik pintu / gambar path.</div></div></div></div>
-<nav class="pill"><button class="on">Ringkasan</button><button>Jaringan</button><button>Petugas</button><button>Data</button></nav>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#f3f6df;color:#17351c;transition:.4s}
+body.malam{background:#0d1b2e;color:#eaf4ff}body.malam .card,body.malam header{background:#16283f;color:#eaf4ff}
+header{position:sticky;top:10px;z-index:1000;margin:10px auto;max-width:1680px;width:calc(100% - 24px);background:#ffffffd9;backdrop-filter:blur(16px);border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 30px #0001}
+.logo{font-weight:900}.logo small{display:block;font-weight:500;opacity:.7}.nav{display:flex;gap:6px;margin:auto}.nav button,.chip{border:0;border-radius:999px;padding:10px 16px;background:transparent;cursor:pointer;font-weight:700;color:inherit}.nav button.on{background:#dff2bd;color:#17351c}
+.search{border:1px solid #0002;border-radius:999px;padding:10px 14px;background:#fff}.add{background:#17351c;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800}
+.wrap{max-width:1680px;margin:auto;padding:14px 18px 40px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#ffffffaa}
+.hero{display:grid;grid-template-columns:360px 1fr 360px;gap:18px;margin-top:14px;align-items:start}
+h1{font-size:clamp(44px,5vw,76px);margin:8px 0}.card{background:#fff;border-radius:26px;padding:20px;box-shadow:0 10px 34px #0001;margin-bottom:16px}
+.big{font-size:64px;font-weight:900;letter-spacing:-2px}.bars{display:flex;align-items:end;gap:8px;height:90px;margin-top:16px}.bars i{flex:1;background:linear-gradient(#8bc34a,#558b2f);border-radius:8px 8px 2px 2px}
+.iso{position:relative;border-radius:30px;overflow:hidden;box-shadow:0 18px 50px #0003}.iso img{width:100%;height:100%;min-height:520px;object-fit:cover;display:block}
+.glass{position:absolute;background:rgba(255,255,255,.42);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 10px 30px #0003;border-radius:18px;padding:12px 16px;color:#17351c;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}.g1{top:18px;left:18px}.g2{top:18px;right:18px}.g3{left:18px;bottom:18px;background:rgba(20,40,25,.45);color:#fff}.g4{right:18px;bottom:18px;text-align:right}
+body.malam .glass{background:rgba(10,25,45,.45);color:#fff;border-color:#ffffff55}
+.waktu{display:flex;gap:6px;background:#ffffffcc;border-radius:999px;padding:6px;margin-top:12px;justify-content:center;flex-wrap:wrap}.waktu button{border:0;background:transparent;padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer}.waktu button.on{background:#244d1d;color:#fff}
+.rings{display:flex;justify-content:space-between;text-align:center}.ring{width:88px;height:88px;border-radius:50%;border:10px solid #69a832;display:grid;place-items:center;font-weight:900;margin:auto}
+.dark{background:#1d3517;color:#fff}.alur{display:flex;gap:10px;flex-wrap:wrap;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}.cards .card{margin:0}.cards b{font-size:22px}
+#map{height:68vh;border-radius:26px;z-index:1}.hidden{display:none}
+.pill{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:1200;background:rgba(255,255,255,.65);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:999px;padding:7px;box-shadow:0 14px 40px #0003}.pill button{border:0;background:transparent;padding:11px 14px;border-radius:999px;font-weight:800}.pill button.on{background:#244d1d;color:#fff}
+@media(max-width:1100px){.hero{grid-template-columns:1fr 1fr}.isoWrap{grid-column:1/-1;order:-1}.cards{grid-template-columns:repeat(3,1fr)}.search{display:none}}
+@media(max-width:700px){.nav{display:none}.hero{grid-template-columns:1fr}.iso img{min-height:340px}.cards{grid-template-columns:1fr 1fr}.pill{display:flex}.wrap{padding-bottom:110px}.add{padding:10px 12px}h1{font-size:48px}.g4{display:none}}
+</style></head><body>
+<header><div class="logo">💧 O&P BBWS BRANTAS<small>Operasi & Pemeliharaan Irigasi</small></div>
+<nav class="nav"><button class="on" onclick="tab('ringkasan',this)">Ringkasan</button><button onclick="tab('jaringan',this)">Jaringan Irigasi</button><button onclick="tab('petugas',this)">Pintu & Petugas</button><button onclick="tab('data',this)">Data & Spreadsheet</button></nav>
+<input class="search" placeholder="Cari D.I. / bendung"><button class="add">+ Tambah D.I.</button></header>
+
+<main class="wrap">
+<section id="ringkasan">
+<div class="chips"><span class="chip">OP III</span><span class="chip">≋ Bendung Karangdoro</span><span class="chip">🌱 Baku sawah 16.029 ha</span></div>
+<div class="hero">
+<div><h1>D.I. Baru</h1><p>Air dari Bendung Karangdoro mengalir lewat saluran primer, sekunder, dan tersier menuju 16.029 ha baku sawah di wilayah OP III.</p>
+<div class="chips"><span class="chip" style="background:#69a832;color:#fff">OP III</span><span class="chip">7 titik pintu</span><span class="chip">2 Bagi Sadap</span><span class="chip">0 Pelengkap</span><span class="chip">4 path tergambar</span></div>
+<div class="card" style="margin-top:16px">BAKU SAWAH<div class="big">16.029<sub style="font-size:20px">ha</sub></div><b>Debit maks bendung 18.000 L/dt</b>
+<div class="bars"><i style="height:90%"></i><i style="height:48%"></i><i style="height:28%"></i><i style="height:14%"></i><i style="height:40%"></i><i style="height:24%"></i><i style="height:12%"></i></div>
+<small>Karangdoro · B.1 · BS.1 · S.1 · B.2 · BS.2 · S.2</small></div></div>
+
+<div class="isoWrap"><div class="iso"><img id="isoImg" src="assets/siang.webp">
+<div class="glass g1"><small>Bendung Karangdoro</small><br><b>18.000 L/dt</b> maksimum</div>
+<div class="glass g2"><b id="labelJam">☀️ Siang</b><br><small id="jam"></small></div>
+<button class="glass g3" onclick="tab('jaringan')">⌘ Buka peta jaringan →</button>
+<div class="glass g4"><small>Terbagi di Pintu Bagi</small><br><b>17.800 L/dt</b></div></div>
+<div class="waktu"><span style="align-self:center;font-weight:800">ISOMETRIC</span>
+<button class="on" onclick="setWaktu('auto',this)">◷ Otomatis</button><button onclick="setWaktu('pagi',this)">🌅 Pagi</button><button onclick="setWaktu('siang',this)">☀️ Siang</button><button onclick="setWaktu('sore',this)">🌇 Sore</button><button onclick="setWaktu('malam',this)">🌙 Malam</button></div></div>
+
+<div><div class="card"><h3>Pembagian debit <small style="float:right">dari 18.000 L/dt</small></h3><div class="rings">
+<div><div class="ring">98,89%</div><small>Terlokasi di Pintu Bagi</small></div><div><div class="ring">4.000</div><small>L/dt sampai Pintu Sadap</small></div><div><div class="ring">7/7</div><small>Pintu kondisi baik</small></div></div></div>
+<div class="card"><h3>Petugas & pengawas</h3><p>🏠 <b>POB bendung:</b> belum ditetapkan</p><p>👥 <b>PPA & pekarya:</b> 0 dari 7 pintu sudah ada petugasnya</p><p>📋 <b>Staf Pengamat KorSDA Bangorejo:</b> Abdul Rahman Yusuf</p><a href="#" onclick="tab('petugas');return false">Kelola petugas per pintu →</a></div>
+<div class="card dark"><small>ALUR AIR D.I. BARU</small><div class="alur"><span>Bendung →</span><span>Saluran Primer →</span><span>Saluran Sekunder →</span><span>Saluran Tersier →</span><span>Sawah</span></div></div></div>
+</div>
+
+<div class="cards">
+<div class="card">01<h3>Bendung</h3>Karangdoro<br><b>18.000 L/dt</b></div>
+<div class="card">02<h3>Saluran Primer</h3>Pintu Bagi<br><b>17.800 L/dt</b></div>
+<div class="card">03<h3>Saluran Sekunder</h3>Bagi Sadap<br><b>9.100 L/dt</b></div>
+<div class="card">04<h3>Saluran Tersier</h3>Pintu Sadap<br><b>4.000 L/dt</b></div>
+<div class="card">05<h3>Sawah</h3>Baku sawah<br><b>16.029 ha</b></div></div>
+
+<h2 style="margin-top:34px">Daerah Irigasi OP I–V</h2>
+<div class="chips"><span class="chip">Semua OP 1</span><span class="chip">OP I 0</span><span class="chip">OP II 0</span><span class="chip">OP III 1</span><span class="chip">OP IV 0</span><span class="chip">OP V 0</span></div>
+<div class="cards"><div class="card" style="outline:2px solid #69a832"><span class="chip" style="background:#69a832;color:#fff">● Sedang dibuka</span><h3>D.I. Baru</h3>OP III · Bendung Karangdoro · 7 pintu<br><b>16.029 ha · 18.000 L/dt</b></div>
+<div class="card" style="display:grid;place-items:center;font-size:40px">+<small style="font-size:14px">Tambah D.I.</small></div></div>
+</section>
+
+<section id="jaringan" class="hidden"><h1 style="font-size:44px">Jaringan Irigasi — D.I. Baru</h1>
+<p><button onclick="mode='pintu'">📍 Titik Pintu</button> <button onclick="mode='saluran'">〰️ Path Saluran</button> <button onclick="mode='sawah'">🟩 Polygon Sawah</button> <button onclick="selesai()">Selesai Gambar</button> <button onclick="gps()">◎ GPS Saya</button></p>
+<div id="map"></div><div class="card" id="info" style="margin-top:14px">Klik peta: titik pintu di koordinat asli, atau gambar path saluran / polygon sawah.</div></section>
+
+<section id="petugas" class="hidden"><h1 style="font-size:44px">Pintu & Petugas</h1><div class="cards" id="listPintu"></div></section>
+<section id="data" class="hidden"><h1 style="font-size:44px">Data & Spreadsheet</h1><div class="card">Isi URL Google Apps Script di <code>index.html</code> pada <code>GAS_URL</code>. Data pintu, path, dan foto Drive tersimpan lewat API tersebut.</div></section>
+</main>
+
+<nav class="pill"><button class="on" onclick="tab('ringkasan',this)">Ringkasan</button><button onclick="tab('jaringan',this)">Jaringan</button><button onclick="tab('petugas',this)">Petugas</button><button onclick="tab('data',this)">Data</button></nav>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-// GANTI dengan URL Web App Google Apps Script Anda:
 const GAS_URL="PASTE_URL_GAS_DISINI";
-let mode='pintu',pts=[],line;
-const map=L.map('map').setView([-8.35,114.15],12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
-L.control.layers({'Peta Jalan':L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),'Satelit':sat}).addTo(map);
+let mode='pintu',pts=[],line,map;
+function tab(id,btn){['ringkasan','jaringan','petugas','data'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+document.querySelectorAll('.nav button,.pill button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase().includes(id.slice(0,4))));
+if(id==='jaringan')setTimeout(initMap,80);window.scrollTo({top:0,behavior:'smooth'})}
+function initMap(){if(map){map.invalidateSize();return}
+map=L.map('map').setView([-8.35,114.15],12);
+const jalan=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri'});
+L.control.layers({'Peta Jalan':jalan,'Satelit':sat}).addTo(map);
 map.on('click',e=>{const p=[e.latlng.lat,e.latlng.lng];
- if(mode=='pintu'){const nama=prompt('Nama pintu (Bagi/Bagi Sadap/Sadap/Tersier/Pelengkap)','Bagi Sadap BS.1');if(!nama)return;
-  L.marker(p).addTo(map).bindPopup('<b>'+nama+'</b><br>'+p.join(', ')).openPopup();kirim({type:'pintu',nama,lat:p[0],lng:p[1]});}
- else{pts.push(p);if(line)line.remove();line=(mode=='sawah'?L.polygon(pts,{color:'green'}):L.polyline(pts,{color:'#1976d2',weight:5})).addTo(map);}});
-function selesai(){if(pts.length>1)kirim({type:mode,points:pts});pts=[];alert('Path tersimpan');}
-async function kirim(d){document.getElementById('info').textContent=JSON.stringify(d);
- if(GAS_URL.startsWith('http'))fetch(GAS_URL,{method:'POST',body:JSON.stringify(d)});}
-setInterval(()=>jam.textContent=new Date().toLocaleTimeString('id-ID'),1000);
+if(mode==='pintu'){const nama=prompt('Jenis & nama pintu: Bagi / Bagi Sadap / Sadap / Tersier / Pelengkap','Bagi Sadap BS.1');if(!nama)return;
+const debit=prompt('Debit L/detik','2000');L.marker(p,{draggable:true}).addTo(map).bindTooltip('<b>'+nama+'</b><br>'+debit+' L/dt',{permanent:true,direction:'top',className:'glass'}).openTooltip();
+kirim({type:'pintu',nama,debit,lat:p[0],lng:p[1]});}
+else{pts.push(p);if(line)line.remove();line=(mode==='sawah'?L.polygon(pts,{color:'#2e7d32',fillOpacity:.35}):L.polyline(pts,{color:'#1976d2',weight:6})).addTo(map);}});}
+function selesai(){if(pts.length>1)kirim({type:mode,points:pts});pts=[];alert('Path tersimpan')}
+function gps(){map.locate({setView:true,maxZoom:17});map.once('locationfound',e=>L.marker(e.latlng).addTo(map).bindPopup('Posisi saya').openPopup())}
+async function kirim(d){info.textContent=JSON.stringify(d);if(GAS_URL.startsWith('http'))fetch(GAS_URL,{method:'POST',body:JSON.stringify(d)});}
+const pintu=[['Bendung Karangdoro','Bendung',18000],['B.1','Pintu Bagi',9000],['BS.1','Bagi Sadap',4500],['S.1','Sadap',2000],['B.2','Pintu Bagi',8800],['BS.2','Bagi Sadap',4600],['S.2','Sadap',2000]];
+listPintu.innerHTML=pintu.map(p=>`<div class="card"><span class="chip">${p[1]}</span><h3>${p[0]}</h3><b>${p[2].toLocaleString('id-ID')} L/dt</b><p>POB / PPA: -<br>Pekarya: -<br>Kondisi: Baik</p></div>`).join('');
+let manual=null;
+function terapkan(w){isoImg.src='assets/'+w+'.webp';document.body.classList.toggle('malam',w==='malam');
+labelJam.textContent={pagi:'🌅 Pagi',siang:'☀️ Siang',sore:'🌇 Sore',malam:'🌙 Malam'}[w];}
+function otomatis(){const h=new Date().getHours();return h>=5&&h<10?'pagi':h>=10&&h<16?'siang':h>=16&&h<19?'sore':'malam'}
+function setWaktu(w,btn){document.querySelectorAll('.waktu button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');manual=w==='auto'?null:w;terapkan(manual||otomatis())}
+setInterval(()=>{jam.textContent=new Date().toLocaleTimeString('id-ID')+' · sesuai jam perangkat';if(!manual)terapkan(otomatis())},1000);terapkan(otomatis());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

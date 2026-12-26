@@ -1,16 +1,1 @@
-{
-  "name": "O&P BBWS BRANTAS",
-  "short_name": "OP Brantas",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#eef7e6",
-  "theme_color": "#2e7d32",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
-}
+{"name": "O&P BBWS BRANTAS", "short_name": "OP Brantas", "start_url": ".", "display": "standalone", "background_color": "#f3f6df", "theme_color": "#2e7d32", "icons": [{"src": "assets/siang.webp", "sizes": "512x512", "type": "image/webp"}]}
