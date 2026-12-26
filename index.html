@@ -1,0 +1,28 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O&P BBWS BRANTAS</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2e7d32">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>body{margin:0;font-family:system-ui;background:#eef7e6;color:#17351c}header{position:sticky;top:0;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);padding:14px 18px;display:flex;justify-content:space-between;z-index:1000}.wrap{max-width:1600px;margin:auto;padding:18px}.grid{display:grid;grid-template-columns:320px 1fr 320px;gap:16px}.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 30px #0001}.big{font-size:52px;font-weight:800}#map{height:560px;border-radius:24px;z-index:1}.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px);border:1px solid #ffffffaa;border-radius:999px;padding:8px;display:none;gap:4px;z-index:1000}.pill button{border:0;border-radius:999px;padding:10px 14px;background:transparent}.pill button.on{background:#2e7d32;color:#fff}button{cursor:pointer}@media(max-width:900px){.grid{grid-template-columns:1fr}.pill{display:flex}.wrap{padding-bottom:100px}#map{height:65vh}}</style></head>
+<body><header><b>🌿 O&P BBWS BRANTAS</b><span id="jam"></span></header><div class="wrap">
+<h1 id="judul">OP III — D.I. Baru</h1><p>Bendung Karangdoro • KorSDA • Staf Pengamat</p>
+<div class="grid"><div class="card">Baku Sawah<div class="big">16.029</div>Ha<hr>Debit Bendung<div class="big">18.000</div>L/detik</div>
+<div><div id="map"></div><p><button onclick="mode='pintu'">📍 Titik Pintu</button> <button onclick="mode='saluran'">〰️ Path Saluran</button> <button onclick="mode='sawah'">🟩 Polygon Sawah</button> <button onclick="selesai()">Selesai Gambar</button></p></div>
+<div class="card"><h3>Pembagian Debit</h3><p>Bagi → Bagi Sadap → Sadap → Tersier → Sawah</p><h3>Petugas</h3><p>POB • PPA • Pekarya</p><div id="info">Klik peta untuk titik pintu / gambar path.</div></div></div></div>
+<nav class="pill"><button class="on">Ringkasan</button><button>Jaringan</button><button>Petugas</button><button>Data</button></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+// GANTI dengan URL Web App Google Apps Script Anda:
+const GAS_URL="PASTE_URL_GAS_DISINI";
+let mode='pintu',pts=[],line;
+const map=L.map('map').setView([-8.35,114.15],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
+L.control.layers({'Peta Jalan':L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),'Satelit':sat}).addTo(map);
+map.on('click',e=>{const p=[e.latlng.lat,e.latlng.lng];
+ if(mode=='pintu'){const nama=prompt('Nama pintu (Bagi/Bagi Sadap/Sadap/Tersier/Pelengkap)','Bagi Sadap BS.1');if(!nama)return;
+  L.marker(p).addTo(map).bindPopup('<b>'+nama+'</b><br>'+p.join(', ')).openPopup();kirim({type:'pintu',nama,lat:p[0],lng:p[1]});}
+ else{pts.push(p);if(line)line.remove();line=(mode=='sawah'?L.polygon(pts,{color:'green'}):L.polyline(pts,{color:'#1976d2',weight:5})).addTo(map);}});
+function selesai(){if(pts.length>1)kirim({type:mode,points:pts});pts=[];alert('Path tersimpan');}
+async function kirim(d){document.getElementById('info').textContent=JSON.stringify(d);
+ if(GAS_URL.startsWith('http'))fetch(GAS_URL,{method:'POST',body:JSON.stringify(d)});}
+setInterval(()=>jam.textContent=new Date().toLocaleTimeString('id-ID'),1000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
